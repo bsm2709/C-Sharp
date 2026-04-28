@@ -1,0 +1,76 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.ConstrainedExecution;
+//using System.Runtime.Remoting.Metadata.W3cXsd2001;
+using System.Text;
+using System.Threading.Tasks;
+using System.Globalization;
+using System.Timers;
+using System.Web;
+using System.CodeDom;
+
+namespace SantoshConsoleApp1
+{
+    
+    public interface IPaymentMethod
+    {
+        
+        void ProcessPayment(double amount);
+    }
+
+    public class CreditCardPayment : IPaymentMethod
+    {
+      
+        public void ProcessPayment(double amount)
+        {
+            Console.WriteLine($"Processing credit card payment of {amount}...");
+        }
+    }
+
+    public class PayPalPayment : IPaymentMethod
+    {
+        public void ProcessPayment(double amount)
+        {
+            Console.WriteLine($"Redirecting to PayPal for {amount}...");
+        }
+    }
+
+    public class CryptoPayment : IPaymentMethod
+    {
+        public void ProcessPayment(double amount)
+        {
+            Console.WriteLine($"Generating wallet address for {amount}...");
+        }
+    }
+
+    public class CheckoutManager
+    {
+        IPaymentMethod UC; 
+        public CheckoutManager(IPaymentMethod userChoice)
+        {
+            this.UC = userChoice;
+        }
+        public void CompletePurchase(double total)
+        {
+            UC.ProcessPayment(total);
+        }
+    }
+    internal class Program
+    {
+        
+        static void Main(string[] args)
+        {
+            // The user chooses PayPal at checkout
+            IPaymentMethod userChoice = new PayPalPayment();
+
+            // We plug that choice into our manager
+            CheckoutManager checkout = new CheckoutManager(userChoice);
+
+            // The manager doesn't care it's PayPal, it just knows it can "ProcessPayment"
+            checkout.CompletePurchase(50.00);
+
+        }
+        
+    }
+}

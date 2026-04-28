@@ -1,0 +1,244 @@
+using System;
+using System.Buffers.Text;
+using System.CodeDom;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Globalization;
+using System.Linq;
+using System.Runtime.ConstrainedExecution;
+//using System.Runtime.Remoting.Metadata.W3cXsd2001;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
+using System.Timers;
+using System.Transactions;
+using System.Web;
+using static SantoshConsoleApp1.Program;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+
+namespace SantoshConsoleApp1
+{
+    public class Transaction
+    {
+        public int Id { get; set; }
+        public int Amount {  get; set; }
+        public string Category {  get; set; }
+        public bool IsSuccess { get; set; }
+    }
+
+    //Task
+    public abstract class Staff
+    {
+        //How to use it in other classes
+        string Name { get; set; }
+        public abstract void GetJobDescription();
+    }
+
+    public class Doctor : Staff
+    {
+        public override void GetJobDescription()
+        {
+            Console.WriteLine("Treating patients");
+        }
+    }
+    public class Nurse : Staff
+    {
+        public override void GetJobDescription()
+        {
+            Console.WriteLine("Assisting doctors");
+        }
+    }
+
+
+
+    //Task
+    public abstract class Report
+    {
+        public void PrintHeader()
+        {
+            Console.WriteLine("--- COMPANY REPORT ---");
+        }
+
+        public abstract void GenerateBody();
+    }
+
+
+    public class TransactionReport : Report
+    {
+        public override void GenerateBody()
+        {
+            Console.WriteLine("Generating body");
+        }
+    }
+
+
+
+    internal class Program
+    {
+        
+        static void Main(string[] args)
+        {
+            //var transactions = new List<Transaction>
+            //{
+            //    new Transaction { Id = 1, Amount = 1000, Category = "Electronics", IsSuccess = true },
+            //    new Transaction { Id = 2, Amount = 500,  Category = "Food",        IsSuccess = true },
+            //    new Transaction { Id = 3, Amount = 200,  Category = "Food",        IsSuccess = false }, // Failed
+            //    new Transaction { Id = 4, Amount = 1500, Category = "Rent",        IsSuccess = true },
+            //    new Transaction { Id = 5, Amount = 300,  Category = "Food",        IsSuccess = true },
+            //    new Transaction { Id = 6, Amount = 4000, Category = "Electronics", IsSuccess = false }, // Failed
+            //    new Transaction { Id = 7, Amount = 100,  Category = "Utilities",   IsSuccess = true },
+            //    new Transaction { Id = 8, Amount = 250,  Category = "Food",        IsSuccess = true },
+            //    new Transaction { Id = 9, Amount = 600,  Category = "Electronics", IsSuccess = true },
+            //    new Transaction { Id = 10, Amount = 800, Category = "Rent",        IsSuccess = false } // Failed
+            //};
+
+            //foreach (var item in transactions)
+            //{
+            //    Console.WriteLine($"{item.Id}, Category{item.Category}, Amount{item.Amount}, IsSuccess{item.IsSuccess}");
+            //}
+            //Console.WriteLine();
+
+            //var newTransactions = transactions.Where(x => x.IsSuccess == true && x.Category=="Food" && x.Amount <= 100).OrderByDescending(x => x.Amount).ToList();
+            //foreach (var item in newTransactions)
+            //{
+            //    Console.WriteLine($"{item.Id}, Category{item.Category}, Amount{item.Amount}, IsSuccess{item.IsSuccess}");
+            //}
+
+            //var TotalCost = newTransactions.Sum(x => x.Amount);
+            //Console.WriteLine($"Amount --> {TotalCost}");
+
+
+            //Console.WriteLine($"The first transaction before filer is : {transactions.FirstOrDefault().Amount}");
+            //Console.WriteLine($"The first transaction after filer is : {newTransactions.FirstOrDefault().Amount}");
+            //Console.WriteLine($"Do new Transactions have any values in it : {newTransactions.Any()}");
+
+            ////just amounts in new list
+            //var amounts = transactions.Select(x => x.Amount).ToList();
+            //foreach (var amount in amounts)
+            //{
+            //    Console.Write($"{amount}, ");
+            //}
+            //Console.WriteLine() ;
+            //// new likst of category
+
+            //var category = transactions.Select(x => x.Category).ToList();
+            //category = category.Distinct().ToList();
+            //foreach (var item in category)
+            //{
+            //    Console.WriteLine($"{item}, ");
+            //}
+            //Console.WriteLine();
+
+            ////Page 1 (Each page contain only 2 examples)
+            //var page1 = transactions.Take(2).ToList();
+            //Console.Write($"items in page 1 are : ");
+            //foreach (var item in page1)
+            //{
+            //    Console.Write($"{item.Amount}, ");
+            //}
+            //Console.WriteLine();
+
+            ////Page2
+            //var page2 = transactions.Skip(2).Take(2).ToList();
+            //Console.Write($"items in page 2 are : ");
+            //foreach (var item in page2)
+            //{
+            //    Console.Write($"{item.Amount}, ");
+            //}
+
+            ////Page3
+            ////also tell me here we cant use first or default so what can we use here
+            //var page3 = transactions.Skip(4).Take(1).ToList();
+            //Console.Write($"items in page 3 are : ");
+            //foreach (var item in page3)
+            //{
+            //    Console.Write($"{item.Amount}, ");
+            //}
+            //Console.WriteLine();
+
+
+
+
+            //Groupby
+            //var group = transactions.GroupBy(x => x.IsSuccess).Select(g => new {status = g.Key , AverageSpend = g.Average(x => x.Amount) });
+
+            //foreach (var transaction in group)
+            //{
+            //    Console.WriteLine($"The group is {transaction.status}, and the Average amount spent is {transaction.AverageSpend}");
+            //}
+
+
+
+            ////Task-1
+            ////Q1. The "Big Spender" (Filtering + Sorting + Take)
+            ////From your transactions dataset, find the Top 3 Successful Transactions based on the Amount(highest first).
+            ////Goal: Show only the Id and Amount.
+
+            //var lists = transactions.Where(x => x.IsSuccess).OrderByDescending(x => x.Amount).Take(3);
+            //foreach (var item in lists)
+            //{
+            //    Console.WriteLine($"id : {item.Id}, Amount : {item.Amount:F2}");
+            //}
+
+
+
+            ////Task-2
+            ////Q2.The "Category Count"(Grouping + Select)
+            ////Group by Category and create a new object that shows:
+            ////The Name of the category.
+            ////The Count of how many transactions are in that category.
+            ////Goal: This helps a business see which category is most "popular."
+
+            //var summary = transactions.GroupBy(x => x.Category).Select(x => new { name = x.Key, COT = x.Count() });
+            //foreach (var item in summary)
+            //{
+            //    Console.WriteLine($"group : {item.name}, Number of transactions are : {item.COT}");
+            //}
+
+
+            ////Task-3
+            ////Q3.The "Failed Audit"(Filtering + Grouping + Sum)
+            ////Find only the Failed transactions(IsSuccess == false), then group them by Category and show the Total Amount lost per category.
+            ////Goal: This is what a manager asks for when they want to see where the system is failing most.
+
+            //var FA = transactions.Where(x => x.IsSuccess == false).GroupBy(x => x.Category).Select(x => new { name = x.Key,totalAmount = x.Sum(x => x.Amount) });
+            //Console.WriteLine("Failed Audits: ");
+            //foreach (var item in FA)
+            //{
+            //    Console.WriteLine($"Category : {item.name}, totalAmount lost : {item.totalAmount:F2}");
+            //}
+
+
+
+
+
+
+            //Abstarct class is blend of base class and interfaces
+            //1...We cant create object to abstct class (so it acts as baase class)
+            //2...Abstrct class have normal methods(like all classes do) and also abstract methods(like interfaces) i.e we can create multiple normal methods which has discription/code inside it or only declaration of method without code inside it like interfaces (but keep abstract keyword infront of it in abstrct class and use it in derived class with keyword override)
+            //3...U can't normally override the one function which u have declared and coded inside u can oly do it to abstract one . But if u want to then in abstract class while writing method use keyword virtual and override in chid class
+            //Doctor D = new Doctor();
+            //D.GetJobDescription();
+
+            //Task
+            //Nurse N = new Nurse();
+            //N.GetJobDescription();
+
+
+
+            //Task
+            //TransactionReport TR = new TransactionReport();
+            //List<Report> myReports = new List<Report>() { TR };
+
+            //foreach (var item in myReports)
+            //{
+            //    item.PrintHeader();
+            //    item.GenerateBody();
+            //}
+
+
+        }
+
+        
+    }
+}

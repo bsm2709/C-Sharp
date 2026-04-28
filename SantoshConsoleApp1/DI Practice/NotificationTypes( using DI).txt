@@ -1,0 +1,65 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.ConstrainedExecution;
+//using System.Runtime.Remoting.Metadata.W3cXsd2001;
+using System.Text;
+using System.Threading.Tasks;
+using System.Globalization;
+using System.Timers;
+using System.Web;
+using System.CodeDom;
+
+namespace SantoshConsoleApp1
+{
+    public interface INotification
+    {
+        void send(string msg);
+    }
+
+    public class EmailNotification : INotification
+    {
+        public void send(string msg)
+        {
+            Console.WriteLine($"Email message: {msg}");
+        }
+    }
+
+    public class SmsNotification : INotification
+    {
+        public void send(string msg)
+        {
+            Console.WriteLine($"SMS message: {msg}");
+        }
+    }
+
+    public class NotificationService
+    {
+        private INotification notification;
+        public NotificationService(INotification notification)
+        {
+            this.notification = notification;
+        }
+        public void Notify(string text)
+        {
+            notification.send(text);
+        }
+    }
+    internal class Program
+    {
+        
+        static void Main(string[] args)
+        {
+            //Tell me difference in all 4 implementations explain in detail
+            INotification notification = new SmsNotification();
+            SmsNotification notification1 = new SmsNotification();
+            INotification notification2 = new EmailNotification();
+            EmailNotification notification3 = new EmailNotification();
+
+            NotificationService n = new NotificationService(notification3);
+            n.Notify("Hi my name is santosh!....");
+            
+        }
+        
+    }
+}

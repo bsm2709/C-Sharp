@@ -1,0 +1,64 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.ConstrainedExecution;
+//using System.Runtime.Remoting.Metadata.W3cXsd2001;
+using System.Text;
+using System.Threading.Tasks;
+using System.Globalization;
+using System.Timers;
+using System.Web;
+using System.CodeDom;
+
+
+namespace SantoshConsoleApp1
+{
+    public interface IStorage
+    {
+        void save(string data);
+    }
+    public class FileStorage : IStorage
+    {
+        public void save(string data)
+        {
+            Console.WriteLine($"data: {data} , Saved in FileStorage!....");
+        }
+
+    }
+
+    public class DatabaseStorage : IStorage
+    {
+        public void save(string data)
+        {
+            Console.WriteLine($"data: {data} , Saved in DatabaseStorage!....");
+        }
+    }
+
+    public class DataProcessor
+    {
+        private IStorage _storage;
+        public DataProcessor(IStorage storage) 
+        {
+            _storage = storage;
+        }
+
+        public void ProcessAndSave(string input)
+        {
+            input = input.ToUpper();
+            _storage.save(input);
+        }
+    }
+    internal class Program
+    {
+        
+        static void Main(string[] args)
+        {
+            IStorage storage = new DatabaseStorage();
+            DataProcessor d1 = new DataProcessor(storage);
+            d1.ProcessAndSave("santosh is my name...");
+
+
+        }
+        
+    }
+}
