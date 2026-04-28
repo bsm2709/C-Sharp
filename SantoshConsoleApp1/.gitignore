@@ -1,0 +1,33 @@
+# Visual Studio related
+.vs/
+*.user
+*.suo
+bin/
+obj/
+TestResults/
+*.userosscache
+*.sln.docstates
+
+# Rider
+.idea/
+
+# Visual Studio Code
+.vscode/
+
+# Build
+*/bin/
+*/obj/
+
+# NuGet
+*.nupkg
+.nuget/
+
+# Others
+*.log
+.DS_Store
+
+# Ignore Rider and other IDE caches
+*.sln.ide
+
+# Ignore publish outputs
+publish/
